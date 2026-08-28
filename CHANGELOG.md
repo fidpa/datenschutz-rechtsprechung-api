@@ -7,51 +7,111 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.2] — 2026-08-11
+## [0.1.3] - 2026-08-28
+
+### Changed
+
+- **The older sections now say what their tags actually contain.** Every claim in
+  the `[0.1.0]`, `[0.1.1]` and `[0.1.2]` sections was checked against the tree of
+  the tag it describes, and corrected where the code contradicted it; the
+  corrections are listed below. Every measured figure, path and identifier that
+  held up is unchanged.
+- **Each entry now leads with what changes for an operator**, with the cause in
+  the paragraph below it, and each entry about code names a file, class or
+  configuration key. The `[0.1.0]` feature list carried neither.
+- **The file is plain ASCII.** Em dashes were replaced by the punctuation or the
+  word they stood in for. One exception is deliberate: the section sign in
+  `§60d UrhG` is part of the statutory citation, and translating it would make
+  the citation something else.
+- **`[0.1.0]` is dated 2026-05-19**, the day of its commit and tag. It carried
+  2026-05-18, the day of the rename that preceded it.
+- **The release bodies on GitHub are the sections below, verbatim.** The `v0.1.0`
+  body was a German text written by hand rather than cut from its section, and
+  the release titles repeated the version number that the release list already
+  shows.
 
 ### Fixed
 
-- **19 scripts under `scripts/` are executable again.** `scripts/backup-system.sh`,
+- **`[0.1.1]` no longer claims that the project version is read from one place
+  everywhere.** `pyproject.toml` is the single source and `src/_version.py` its
+  only reader for the FastAPI application object, `src/logging/` and
+  `scripts/claude_analysis/`, which is what that release changed. Seven literal
+  `"1.0.0"` strings remain in the tree, six of them in payloads the service
+  returns: `src/api/main.py` (the `/` and `/health` responses),
+  `src/api/routes/health.py`, `src/api/routes/stats.py`, the Flask `/health`
+  route in `src/web/app.py`, and the `APP_VERSION` default in
+  `src/web/blueprints/system.py`. The seventh is the `ASSET_VERSION` default
+  that `src/web/app.py` injects into templates.
+- **`[0.1.2]` no longer says the scripts run directly `again`.** The 19 files it
+  lists were mode `644` from the first public commit; nothing was restored.
+- **`[0.1.2]` no longer implies that every operational script under `scripts/`
+  was covered.** Three shell scripts with a shebang keep mode `644` in `v0.1.2`:
+  `scripts/restore-system.sh`, `scripts/cron/claude_daily_analysis.sh` and
+  `scripts/cron/setup_claude_cron.sh`.
+- **`[0.1.1]` no longer says that `flake8` gates the whole tree `again`.** The
+  `.flake8` shipped with `v0.1.0` documented that only `src` was linted and
+  waived nothing for `tests/` and `scripts/`, so `flake8 .` had never passed.
+- **`[0.1.1]` no longer says the suite runs on current Python 3.12 `again`.**
+  `requirements.txt` pinned `pydantic==2.5.0` at `v0.1.0`, which is below the
+  first version carrying the `ForwardRef._evaluate()` fix, so the suite had never
+  collected on 3.12.4 or later.
+- **`[0.1.0]` points at the code that performs full-text search.** It attributed
+  German full-text search to `src/filters/`; `src/filters/two_stage_filter.py`
+  scores GDPR relevance by keyword and context and imports no spaCy. Search lives
+  in `src/database.py` and `src/api/routes/search.py`, and the two-stage
+  anonymisation in `src/processors/anonymizer.py`.
+- **`[0.1.0]` states the limit of the Celery pipeline**, as `README.md` does. The
+  section listed it as a delivered feature; `src/tasks/crawler_tasks.py`
+  instantiates its task objects at import time, so `celery -A src.tasks worker`
+  does not start cleanly.
+
+## [0.1.2] - 2026-08-11
+
+### Fixed
+
+- **19 shell scripts under `scripts/` can be run directly.** `./scripts/foo.sh`
+  had failed with `Permission denied` for `scripts/backup-system.sh`,
   `scripts/backup/*.sh`, `scripts/security/generate_secrets.sh`,
   `scripts/setup-*.sh`, `scripts/start*.sh`, `scripts/test-production.sh` and the
-  remaining operational scripts listed under `scripts/` had lost their `+x` bit
-  (mode `644` instead of `755`), so running them directly (`./scripts/foo.sh`)
-  failed with `Permission denied` even though the shebang and content were
-  correct. No script content changed.
+  other operational scripts of that set, which carried mode `644` although their
+  shebang and content were correct. The 19 files are now mode `755`; no script
+  content changed.
 
-## [0.1.1] — 2026-08-08
+## [0.1.1] - 2026-08-08
 
 A maintenance release with no functional changes to the crawler, the API or the
 anonymisation pipeline. It repairs the parts of the project that were supposed
-to catch mistakes and weren't: the CI had failed on every run since the initial
+to catch mistakes and did not: the CI had failed on every run since the initial
 release, and the version the software reported about itself was invented.
 
 ### Fixed
 
-- **The project version is now declared once, in `pyproject.toml`.** Four places
-  carried a version and three of them were wrong: the FastAPI app advertised
-  `1.0.0` in `/docs` and `/openapi.json`, and `src/logging/` plus
-  `scripts/claude_analysis/` carried `12.1.0` — a number that never corresponded
+- **`/docs`, `/openapi.json` and every log event now carry the project version.**
+  Four places held a version and three of them were wrong: the FastAPI
+  application object advertised `1.0.0`, and `src/logging/` plus
+  `scripts/claude_analysis/` carried `12.1.0`, a number that never corresponded
   to a release and that was stamped onto every log event. A new `src/_version.py`
-  reads `pyproject.toml` (falling back to installed distribution metadata) and is
-  the only reader; everything else imports `PROJECT_VERSION` from it.
-- **Three `NameError` defects in scripts and tests.**
-  `scripts/apply_staging_migration.py` used `json` and `text` without importing
-  them (both on paths that run outside `--dry-run`), and
+  reads `pyproject.toml` (falling back to installed distribution metadata), and
+  those three call sites import `PROJECT_VERSION` from it. Seven literal
+  `"1.0.0"` strings elsewhere in `src/api/` and `src/web/` are untouched by this
+  release.
+- **`scripts/apply_staging_migration.py` and the asset test no longer raise
+  `NameError` at runtime.** `apply_staging_migration.py` used `json` and `text`
+  without importing them, on paths that run outside `--dry-run`, and
   `tests/integration/ui/test_assets.py` used `json` without importing it.
-- **`flake8` gates the whole tree again.** `ci.yml` runs `flake8 .`, but `.flake8`
-  documented that only `src` was linted and carried no waivers for the rest, so
-  the job had failed on every run since the initial release — which is why the
-  three undefined names above went unnoticed. Housekeeping codes (`F401`, `F841`)
-  are now waived per directory for `tests/` and `scripts/`, keeping correctness
-  checks such as `F821` active everywhere.
+- **`flake8` gates `tests/` and `scripts/` as well as `src/`.** `ci.yml` runs
+  `flake8 .`, but `.flake8` documented that only `src` was linted and carried no
+  waivers for the rest, so the job had failed on every run since the initial
+  release, which is why the three undefined names above went unnoticed.
+  Housekeeping codes (`F401`, `F841`) are now waived per directory for `tests/`
+  and `scripts/`, keeping correctness checks such as `F821` active everywhere.
 - Removed a redefined `Path` import in three `scripts/admin.py` subcommands and a
   duplicate `structlog` import in `scripts/setup_fulltext_search.py`.
 - Replaced `!= None` with `.is_not(None)` in a SQLAlchemy filter
   (`tests/integration/test_real_import.py`).
-- **The test suite runs on current Python 3.12 again.** Python 3.12.4 made
+- **The test suite collects on Python 3.12.4 and later.** Python 3.12.4 made
   `recursive_guard` a keyword-only argument of `ForwardRef._evaluate()`, but the
-  `pydantic.v1` compatibility shim — which spaCy reaches through thinc — still
+  `pydantic.v1` compatibility shim, which spaCy reaches through thinc, still
   called it positionally up to pydantic 2.7.0. On the CI runner (3.12.13) that
   aborted collection of `tests/test_anonymizer.py` and took the whole `test` job
   with it; on a 3.12.3 workstation the same tree passed. `pydantic` is now
@@ -73,27 +133,52 @@ release, and the version the software reported about itself was invented.
 
 - **The five MD5 call sites are marked `usedforsecurity=False`.** They compute
   fallback identifiers, duplicate-detection fingerprints, a resume file
-  fingerprint and cache keys — none of them a security digest. The annotation
+  fingerprint and cache keys, none of them a security digest. The annotation
   says so in code rather than in a comment nobody reads, and clears bandit's
   five `B324` HIGH findings (`src/collectors/base.py`,
   `src/importers/swiss_datasets.py`, `src/processors/deduplicator.py`,
   `src/processors/resume_manager.py`, `src/utils/cache.py`). No hashing
   behaviour changes.
 
-## [0.1.0] — 2026-05-18
+## [0.1.0] - 2026-05-19
 
 ### Added
-- Initial public release as an engineering showcase.
-- Multi-source collectors (`src/collectors/`): GDPRhub (HTML scraping) and OpenLegalData (API), with rate limiting (`RateLimiter`) in `src/collectors/base.py`. (robots.txt enforcement is designed but not yet implemented — see README Known Issues.)
-- PDF-to-text conversion and German legal-document structure analysis (`src/converters/`, `src/processors/`).
-- Two-stage anonymisation (spaCy NER primary, regex `SimpleGermanLegalAnonymizer` fallback) preserving legal terminology.
-- PostgreSQL persistence with German full-text search and structured filters (`src/filters/`, `src/database.py`).
-- FastAPI REST API (~28 endpoints, `src/api/`).
-- Flask 3 admin web UI with flask-login (bcrypt) and CSRF protection (`src/web/`).
-- Celery + Redis asynchronous task pipeline (`src/tasks/`).
-- Local and production Docker Compose setups; production uses `${ENV}` interpolation.
-- Compliance documentation (German) under `docs/compliance/` covering §60d UrhG TDM, scope, and anonymisation backends.
-- Showcase project files: LICENSE (MIT), README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CI workflow.
+
+- **Initial public release as an engineering showcase.** Alpha, with the limits
+  named in `README.md` § Known Issues rather than in a footnote.
+- **Case law arrives from two sources through one interface.** GDPRhub is scraped
+  from HTML and OpenLegalData read through its API (`src/collectors/`), both
+  throttled by `RateLimiter` in `src/collectors/base.py`. robots.txt enforcement
+  is designed in `docs/compliance/` but not implemented in code, so it cannot be
+  relied on yet.
+- **Court PDFs become structured text.** Conversion and German legal document
+  structure analysis run in `src/converters/` and `src/processors/`.
+- **Personal names are removed while legal terminology survives.**
+  `src/processors/anonymizer.py` runs spaCy NER first and falls back to the regex
+  `SimpleGermanLegalAnonymizer` when the model is unavailable, so a missing spaCy
+  installation degrades the result instead of stopping the run.
+- **GDPR relevance is scored in two passes.**
+  `GDPRTwoStageFilter` in `src/filters/two_stage_filter.py` matches keywords for
+  breadth and then analyses context for precision, without a spaCy dependency.
+  It is applied by `scripts/apply_staging_migration.py`; the collectors write
+  through `BaseCollector.save_decision()` without consulting it.
+- **The corpus is searchable in German and filterable by structure.**
+  `src/database.py` and `src/api/routes/search.py` combine a German full-text
+  index with filters for court, date and GDPR article.
+- **A REST API exposes the corpus**, roughly 28 endpoints under `src/api/`.
+- **An admin web UI ships with the service**: Flask 3 with flask-login (bcrypt)
+  and CSRF protection (`src/web/`).
+- **Asynchronous orchestration is wired but not runnable.** `src/tasks/`
+  configures Celery and Redis for collection and processing jobs;
+  `src/tasks/crawler_tasks.py` instantiates its task objects at import time, so
+  `celery -A src.tasks worker` does not start cleanly. The collectors,
+  processors and search layer it would orchestrate do work.
+- **Local and production Docker Compose setups.** The production file reads every
+  secret through `${ENV}` interpolation and carries none itself.
+- **Compliance documentation, in German**, under `docs/compliance/`, covering
+  §60d UrhG text and data mining, project scope and the anonymisation backends.
+- **Showcase project files**: LICENSE (MIT), README, CONTRIBUTING,
+  CODE_OF_CONDUCT, SECURITY and the CI workflow.
 
 ### Notes
 - This is the first public version; no prior public history is reconstructed.

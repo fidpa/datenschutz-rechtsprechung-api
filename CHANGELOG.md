@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-08-29
+
+### Changed
+
+- **The README now says what the container path actually starts.** The Quickstart
+  promised an API on port 8000 and an admin UI on port 5001 after a plain
+  `docker compose up -d`. In `docker-compose.yml` the `api`, `celery-worker` and
+  `celery-beat` services sit behind the `production` profile and there is no web
+  service at all, so the plain `up` brings up `postgres` and `redis` and nothing
+  else. The block now shows the profile flag, names `scripts/init_db.py`, and
+  points at `docker-compose.production.yml` and `scripts/start_web_prod.sh` for
+  the admin UI.
+- **The anonymisation mapping is a hash, not a ciphertext.** The Features entry
+  claimed the mapping was encrypted. `anonymization_mappings.original_hash`
+  (`src/database.py`) holds an unsalted SHA-256 written in
+  `src/processors/anonymizer.py`; the entry now says so and adds the limit that
+  follows from it, that a short name is reachable by a dictionary attack.
+- **`src/filters/` is the GDPR relevance filter, not a search filter.** It was
+  listed as part of the full-text search. The search filters live in
+  `src/api/routes/search.py` (source, court, GDPR article, date), and
+  `src/filters/two_stage_filter.py` now has its own entry.
+- **Rate limiting names its numbers**: 0.5 requests per second against GDPRhub,
+  3 against OpenLegalData, both set at the call site in the collectors.
+- **Corrected version and runtime facts**: Pydantic is 2.7, not 2.5; the Python
+  badge says 3.10+, matching `requires-python` in `pyproject.toml` and the
+  Quickstart, instead of 3.11+. The endpoint count was dropped in favour of the
+  route modules that can be listed.
+- **Added a Configuration section** covering the 18 variables of `.env.example`,
+  each with the file that reads it. `LETSENCRYPT_EMAIL`, `PROMETHEUS_ENABLED` and
+  `GRAFANA_ENABLED` are marked as placeholders because no code in the repository
+  reads them.
+- **The Configuration section names both example files.** `.env.example` covers a
+  local run; `.env.production.template` carries 62 variables for the production
+  stack and is filled by `scripts/security/generate_secrets.sh`. The README
+  mentioned neither before.
+- **Added a CLI section** for `python -m src.cli.commands`, with both help texts
+  reproduced as the program prints them, and the note that a JSON log line
+  precedes them on stdout.
+- **Added "What this is not"**: no anonymisation guarantee, no hosted service, no
+  multi-tenancy, not production-ready, not a legal research product. The note
+  that no decision text ships with the repository, and that the source databases'
+  terms govern an imported corpus, moved up next to the sources.
+- **The prose is plain ASCII again** except for the section sign in the statutory
+  citation and the German help output, and the "The Problem" heading gave way to
+  a section named after its subject.
+
 ## [0.1.3] - 2026-08-28
 
 ### Changed

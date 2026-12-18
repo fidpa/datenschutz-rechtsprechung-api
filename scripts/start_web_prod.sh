@@ -23,7 +23,7 @@ fi
 # Waitress prüfen
 if ! python -c "import waitress" 2>/dev/null; then
     echo "❌ Waitress nicht installiert!"
-    echo "   Führe aus: pip install waitress==3.0.0"
+    echo "   Führe aus: pip install waitress==3.0.1"
     exit 1
 fi
 

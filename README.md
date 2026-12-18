@@ -2,7 +2,7 @@
 
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009485.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.133-009485.svg)
 ![Status](https://img.shields.io/badge/Status-Alpha-orange.svg)
 
 A crawler and search backend for **data-protection court decisions in the DACH region** (Germany, Austria, Switzerland). *Datenschutz-Rechtsprechung* covers GDPR/DSGVO, BDSG (Germany), DSG/FADP (Switzerland/Austria) and general data-protection rulings. The project collects decisions from public legal databases, converts and structures them, anonymises personal data while preserving legal terminology, and exposes the corpus through a PostgreSQL full-text search API.
@@ -162,7 +162,7 @@ thing on the terminal.
 
 | Layer | Technology |
 |-------|------------|
-| API | FastAPI 0.104, Pydantic 2.7, uvicorn |
+| API | FastAPI 0.133, Pydantic 2.7, uvicorn |
 | Web UI | Flask 3, flask-login, flask-wtf, waitress |
 | Persistence | PostgreSQL via SQLAlchemy 2.0 (async, asyncpg), Alembic |
 | Tasks | Celery 5.3 + Redis |

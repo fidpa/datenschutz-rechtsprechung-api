@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-19
+
+### Security
+
+- **Five pinned dependencies move to releases without a known vulnerability of
+  CVSS 7.0 or higher.** `requirements.txt` now pins `waitress==3.0.1` (was 3.0.0,
+  CVSS 9.3), `fastapi==0.133.1` (was 0.104.1, 7.5), `pypdf==6.21.4` (was 3.17.0,
+  8.7), `lxml==6.1.0` (was 4.9.3, 7.5) and `pdfplumber==0.11.9` (was 0.10.3). The
+  scores are those the maintenance scan reported on 2026-12-19. `fastapi` 0.133.1
+  pulls in `starlette` 1.x (CVSS 8.7), and `pdfplumber` 0.11.9 raises `pdfminer.six`
+  to 20251230 (8.6), so both transitive packages are fixed through these pins.
+- **Four transitive packages get a lower bound** at the first release without such
+  a vulnerability: `anyio>=4.14.2` (9.3), `certifi>=2026.10.18` (9.1),
+  `setuptools>=78.1.1` (8.8) and `virtualenv>=21.14.9` (8.8). They are bounds, not
+  pins: nothing in this repository requires an exact version of them.
+  `src/web/requirements.txt` gets `waitress==3.0.1` and the bounds for `anyio` and
+  `certifi`. `scripts/start_web_prod.sh` names `waitress==3.0.1` in its install
+  hint.
+
+### Changed
+
+- **`pypdf` and `lxml` each jump a major version** (3 to 6, 4 to 6), and `fastapi`
+  moves from 0.104 to 0.133 with `starlette` from 0.27 to 1.x. The code in
+  `src/processors/pdf_extractor.py` and the HTML parsing through BeautifulSoup
+  needed no change. A side-by-side run of `pypdf` 3.17.0 and 6.21.4 on three PDFs
+  (19 pages of specification, 10 pages of German text with a table, and the same
+  file encrypted) returned the same page counts and the same text, apart from
+  leading blanks and list bullets. `lxml` 6.1.0 parsed a sample HTML document
+  through `BeautifulSoup(..., "lxml")` identically to 4.9.3. Neither probe
+  covers decisions from a real crawl.
+- **`starlette` 1.x warns that `httpx` is deprecated in its test client.** The
+  warning appears in the test run and does not fail it.
+- **The README names FastAPI 0.133** in the badge and in the Tech Stack table,
+  matching the new pin.
+
+### Notes
+
+- **Two findings of CVSS 7.0 or higher stay open.** `black==23.11.0` (9.8) is a
+  development tool and does not run in the service; its fixed release 26.10.1
+  reformats 50 of 151 files and conflicts with `required-version = "23"` in
+  `pyproject.toml`. `pillow` (9.8) arrives through `pdfplumber`; its fixed release
+  13.0.0 requires Python 3.11 or newer, while this project supports 3.10, so an
+  install on 3.10 still resolves to a vulnerable `pillow`. Installs on 3.11 and
+  newer resolve to 13.0.0 without a pin.
+- **Checked on Python 3.12 only before the push**: 136 tests passed and 34 were
+  skipped, `black --check .` and `flake8 .` were clean, and `pip check` reported
+  no conflict. Python 3.10 and 3.11 are covered by the CI matrix.
+
 ## [0.1.4] - 2026-08-29
 
 ### Changed

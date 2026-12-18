@@ -24,4 +24,9 @@ SQLAlchemy==2.0.23
 psycopg2-binary==2.9.9
 
 # WSGI Server
-waitress==3.0.0
+waitress==3.0.1
+
+# Transitive dependencies: lower bounds only, at the first release without a
+# known vulnerability of CVSS 7.0 or higher. Nothing above pins them.
+anyio>=4.14.2        # via httpx
+certifi>=2026.10.18  # via httpx and requests
